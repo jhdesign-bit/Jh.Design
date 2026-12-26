@@ -54,7 +54,7 @@ img { max-width: 100%; display: block; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-button, .menu a, .cta { min-height: 44px; }
+button, .cta { min-height: 44px; }
 
 *, *::before, *::after { box-sizing: border-box; }
 .stripe {
@@ -214,7 +214,6 @@ footer span {
   min-width: 0;
   width: 100%;
   aspect-ratio: 660 / 270;
-  max-height: min(48vh, 380px);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
@@ -793,7 +792,6 @@ html[data-theme="dark"] .policy a.law { color: #b00018; text-decoration: underli
     box-shadow: 0 10px 24px rgba(11, 13, 16, 0.16);
   }
   .hero-wrap { grid-template-columns: minmax(0, 1fr); }
-  .hero-stage { max-height: min(46vh, 360px); }
   .dock { padding: 0.75rem 0.8rem; }
   .dock-actions .cta { flex: 1 1 10rem; min-height: 44px; }
   .dock-actions [data-hero-review] { flex: 1 1 100%; }
@@ -813,7 +811,6 @@ html[data-theme="dark"] .policy a.law { color: #b00018; text-decoration: underli
     box-shadow: 0 10px 24px rgba(11, 13, 16, 0.16);
   }
   .hero-wrap { grid-template-columns: minmax(0, 1fr); }
-  .hero-stage { max-height: min(42vh, 280px); }
   .dock { padding: 0.7rem 0.75rem; }
   .dock-actions .cta { flex: 1 1 9.5rem; min-height: 44px; }
   .dock-actions [data-hero-review] { flex: 1 1 100%; }

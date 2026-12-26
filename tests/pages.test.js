@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { products } from "../src/products.js";
 import { buyMarkup, catalogMarkup, catalogSummaryMarkup, homeMarkup, notesMarkup, productMarkup } from "../src/render.js";
@@ -17,6 +17,8 @@ describe("scaffold", () => {
       expect(html).toContain("Huninn");
       expect(html).toContain("/src/styles.css");
       expect(html).toContain('data-theme="dark"');
+      expect(html).toContain('rel="icon"');
+      expect(html).toContain('href="./figure/logo/JH_design.png"');
     }
   });
 });
@@ -115,6 +117,8 @@ it("hero carousel keeps a shared frame and enlarges only owing and heamc", () =>
   expect(css).toContain('.hero-stage img[data-product-id="owing"]');
   expect(css).toContain('.hero-stage img[data-product-id="heamc"]');
   expect(css).toMatch(/data-product-id="heamc"[\s\S]*object-fit:\s*cover/);
+  expect(css).toMatch(/\.hero-stage\s*\{[^}]*aspect-ratio:\s*660\s*\/\s*270/s);
+  expect(css).not.toMatch(/\.hero-stage\s*\{[^}]*max-height/s);
   expect(home).toContain("dataset.productId");
 });
 
@@ -458,5 +462,14 @@ it("production build keeps pages and trailer images", () => {
   expect(existsSync("dist/index.html")).toBe(true);
   expect(existsSync("dist/notes.html")).toBe(true);
   expect(existsSync("dist/figure/trailer/2_owing.png")).toBe(true);
+  expect(existsSync("dist/figure/logo/JH_design.png")).toBe(true);
+  expect(existsSync("dist/figure/logo/JH_design.jpg")).toBe(true);
+  expect(existsSync("figure/logo/JH_design_.png")).toBe(false);
+  expect(existsSync("figure/logo/JH_design_.jpg")).toBe(false);
+  expect(existsSync("public/figure")).toBe(false);
+  expect(existsSync("docs")).toBe(false);
   expect(readFileSync("dist/notes.html", "utf8")).toContain("notes");
+  expect(readFileSync("dist/index.html", "utf8")).toContain('rel="icon"');
+  expect(readFileSync("dist/index.html", "utf8")).toContain("./figure/logo/JH_design.png");
+  expect(readdirSync("dist/assets").some((name) => /^JH_design-.*\.png$/i.test(name))).toBe(false);
 });
