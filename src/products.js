@@ -1,3 +1,5 @@
+import { cargoByProduct } from "./cargo.js";
+
 const browser = "拖車瀏覽器(可查看貨物及預先瀏覽改裝配件)";
 const stand = "動態腳架升降";
 export const fee = "超商代碼 +50 元";
@@ -66,13 +68,13 @@ export const products = [
     englishName: "JH TW Flatbed Trailer",
     priceLabel: "NT$ 2,000",
     image: "./figure/trailer/4_flatbed.png",
-    summary: "Version 1.61 · 底盤1種(後舉) · 獨立貨物(30種)",
+    summary: "Version 1.61 · 底盤1種(後舉) · 獨立貨物(32種)",
     details: [
       "Version 1.61",
       browser,
       "底盤1種(後舉)",
       stand,
-      "獨立貨物(30種)",
+      "獨立貨物(32種)",
       fee
     ],
     paused: false
@@ -164,7 +166,7 @@ export const products = [
     ],
     paused: true
   }
-];
+].map((item) => ({ ...item, cargoImage: cargoByProduct[item.id] || "" }));
 
 export function getProduct(id) {
   return products.find((item) => item.id === id) ?? null;

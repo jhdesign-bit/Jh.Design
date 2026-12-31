@@ -41,6 +41,8 @@ it("home markup starts a carousel for every trailer", () => {
   expect(html).not.toContain("台灣超級砂石斗拖車");
   expect(html).toContain('data-hero-image');
   expect(html).toContain(`data-product-id="${products[0].id}"`);
+  expect(html).toContain('class="shot-mark"');
+  expect(html).toContain("./figure/logo/JH_design_wordmark.png");
 });
 
 it("home dock shows the convenience-store fee after the price for sellable trailers", () => {
@@ -119,6 +121,7 @@ it("hero carousel keeps a shared frame and enlarges only owing and heamc", () =>
   expect(css).toMatch(/data-product-id="heamc"[\s\S]*object-fit:\s*cover/);
   expect(css).toMatch(/\.hero-stage\s*\{[^}]*aspect-ratio:\s*660\s*\/\s*270/s);
   expect(css).not.toMatch(/\.hero-stage\s*\{[^}]*max-height/s);
+  expect(css).toMatch(/\.hero-stage \.shot-mark\s*\{[^}]*inset:\s*auto\s+\S+\s+\S+\s+auto/s);
   expect(home).toContain("dataset.productId");
 });
 
@@ -169,7 +172,7 @@ it("catalog rows highlight only the Version chip and keep the rest of the summar
   expect(superRow).toContain('href="./product.html?id=super"');
   expect(flatbedRow).toContain('<span class="row-ver">Version 1.61</span>');
   expect(flatbedRow).toContain("底盤1種(後舉)");
-  expect(flatbedRow).toContain("獨立貨物(30種)");
+  expect(flatbedRow).toContain("獨立貨物(32種)");
   expect(flatbedRow).not.toContain("Version 1.60");
   for (const item of products) {
     const row = rowOf(item.id);
@@ -203,7 +206,7 @@ it("does not invent a catalog version chip when the summary has no Version", () 
   expect(html).not.toContain("Version");
   expect(html).not.toContain("row-ver");
   expect(catalogSummaryMarkup("Version 1.60 · 方/西瓜斗 · 獨立貨物(11種)")).toContain('<span class="row-ver">Version 1.60</span>');
-  expect(catalogSummaryMarkup("Version 1.61 · 底盤1種(後舉) · 獨立貨物(30種)")).toContain('<span class="row-ver">Version 1.61</span>');
+  expect(catalogSummaryMarkup("Version 1.61 · 底盤1種(後舉) · 獨立貨物(32種)")).toContain('<span class="row-ver">Version 1.61</span>');
 });
 
 it("catalog row thumbs share one frame and enlarge only owing and heamc", () => {
@@ -221,6 +224,49 @@ it("catalog row thumbs share one frame and enlarge only owing and heamc", () => 
   expect(css).toMatch(/\.row-shot img\[data-product-id="owing"\][\s\S]*?width:\s*114%/);
 });
 
+it("product pages show one cargo overview image per trailer", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  const expected = {
+    super: "總覽_01_超級砂石斗.png",
+    semi: "總覽_02_預拌拖車.png",
+    weird: "總覽_03_怪手板拖車.png",
+    owing: "總覽_04_歐翼拖車.png",
+    flatbed: "總覽_05_平板拖車.png",
+    tank: "總覽_06_氣體槽拖車.png",
+    bulk: "總覽_07_散裝槽拖車.png",
+    sink: "總覽_08_水槽拖車.png",
+    heamc: "總覽_12_重機低板拖車.png"
+  };
+  for (const item of products) {
+    const html = productMarkup(item.id);
+    const file = expected[item.id];
+    expect(item.cargoImage).toBe(`./figure/cargo/${file}`);
+    const cargo = html.match(/<section class="cargo"[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(html).toContain("data-cargo");
+    expect(html).toContain("<h2>貨物</h2>");
+    expect(html).toContain(item.details.find((line) => line.startsWith("獨立貨物")));
+    expect(cargo).not.toContain("<p>");
+    expect(cargo).not.toContain("獨立貨物");
+    expect(html.match(/<img /g)).toHaveLength(3);
+    expect(html).toContain('class="shot-mark"');
+    expect(html).toContain("./figure/logo/JH_design_wordmark.png");
+    expect(html).toContain(item.cargoImage.split("/").map(encodeURIComponent).join("/").replaceAll("%2E", "."));
+    expect(existsSync(item.cargoImage.replace("./", ""))).toBe(true);
+    expect(cargo).toContain("cargo-watermark");
+    expect(cargo).toContain("./figure/logo/JH_design_watermark.png");
+    expect(existsSync("figure/logo/JH_design_watermark.png")).toBe(true);
+    expect(html).not.toContain("data-cargo-slot");
+    expect(html).not.toContain("cargo-grid");
+  }
+  expect(productMarkup("missing")).not.toContain("data-cargo");
+  expect(css).toMatch(/\.cargo-sheet\s*\{[^}]*width:\s*100%/s);
+  expect(css).toMatch(/\.cargo-sheet\s*\{[^}]*height:\s*auto/s);
+  expect(css).toMatch(/\.cargo-sheet\s*\{[^}]*object-fit:\s*contain/s);
+  expect(css).toMatch(/\.cargo-watermark\s*\{[^}]*rotate\(-?\d+deg\)/s);
+  expect(css).toMatch(/\.cargo-watermark\s*\{[^}]*background-size:\s*440px\s+180px/s);
+  expect(css).not.toMatch(/\.cargo-grid\s*\{/);
+});
+
 it("product detail photos share the home frame and enlarge only owing and heamc", () => {
   const css = readFileSync("src/styles.css", "utf8");
   for (const item of products) {
@@ -232,6 +278,9 @@ it("product detail photos share the home frame and enlarge only owing and heamc"
   expect(css).toContain('.detail .shot img[data-product-id="heamc"]');
   expect(css).toMatch(/\.detail \.shot img\[data-product-id="heamc"\][\s\S]*?object-fit:\s*cover/);
   expect(css).toMatch(/\.detail \.shot img\[data-product-id="owing"\][\s\S]*?width:\s*114%/);
+  expect(productMarkup("super")).toContain('class="shot-mark"');
+  expect(productMarkup("super")).toContain("./figure/logo/JH_design_wordmark.png");
+  expect(css).toMatch(/\.detail \.shot \.shot-mark\s*\{[^}]*inset:\s*auto\s+[^;]*bottom|inset:\s*auto\s+\S+\s+\S+\s+auto/s);
   expect(css).toMatch(/@media \(max-width: 1099px\) \{\s*\.detail \{\s*grid-template-columns:\s*1fr/);
 });
 
@@ -274,9 +323,11 @@ it("renders official Super lines and trailer add-on modules", () => {
   for (const id of products.map((item) => item.id)) {
     const html = productMarkup(id);
     expect(html).toContain("以下為購買拖車的附加模組，為本賣場拖車專用!!!");
-    expect(html).toContain("NBH/JH Lightpack");
+    expect(html).toContain("JH/NBH Lightpack");
     expect(html).toContain("賣場拖車專用台灣燈包模組");
-    expect(html).toContain("NBH/JH Taiwan License Plate");
+    expect(html).toContain("JH/NBH Taiwan License Plate");
+    expect(html).not.toContain("NBH/JH Lightpack");
+    expect(html).not.toContain("NBH/JH Taiwan License Plate");
     expect(html).toContain("賣場拖車專用台灣車牌模組");
     expect(html).toContain("售價 NTD : ----");
     expect(html).toContain("JH trailer wheel accessories");
@@ -316,7 +367,7 @@ it("product detail emphasizes the convenience-store fee apart from spec bullets"
   expect(owing).toContain("NT$ 3,000");
   expect(owing).toContain("歐翼車廂開閉動畫及油壓桿動畫");
   expect(owing).toContain("私訊粉專購買");
-  expect(owing).toContain("NBH/JH Lightpack");
+  expect(owing).toContain("JH/NBH Lightpack");
   expect(css).toMatch(/\.spec-fee\s*\{[^}]*color:\s*(?:var\(--law\)|#b00018)/s);
   expect(css).toMatch(/\.spec-fee\s*\{[^}]*font-weight:\s*(?:800|700|bold)/s);
   expect(css).toMatch(/\.spec-fee\s*\{[^}]*border:\s*(?:1|2)px solid (?:var\(--law\)|#b00018)/s);
@@ -422,15 +473,24 @@ it("footer keeps the locked copyright in the Latin display font", () => {
   expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*footer\s*\{[^}]*font-size:\s*0\.68rem/s);
 });
 
-it("renders signs, key clauses, and the red law link", () => {
+it("renders signs and the updated purchase notes", () => {
   const html = notesMarkup();
   expect(html).toContain("購買前必讀");
-  expect(html).toContain("數位商品不退款");
+  expect(html).toContain("Jh Design｜模組購買須知");
   expect(html).toContain("class=\"key\"");
-  expect(html).toContain("class=\"law\"");
-  expect(html).toContain("消費者保護法及通訊交易解除權合理例外情事適用準則之規定");
-  expect(html).toContain("遊戲內紅點");
-  expect(html).toContain("無七日鑑賞期");
+  expect(html).toContain("<h2>授權範圍</h2>");
+  expect(html).toContain("<em>01</em>");
+  expect(html).not.toContain("一、");
+  expect(html).not.toContain("二、");
+  expect(html).not.toContain("三、");
+  expect(html).not.toContain("四、");
+  expect(html).toContain("將模組或其相關檔案上傳、輸入至 AI 工具，進行訓練、生成、修改或衍生創作。");
+  expect(html).toContain("取消 Google 雲端硬碟下載連結的共享權限。");
+  expect(html).toContain("禁止將檔案輸入 AI 工具進行改作。");
+  expect(html).toContain("Google 雲端載點共享權限");
+  expect(html).toContain("完成購買即表示您已了解並同意遵守本購買須知。");
+  expect(html).not.toContain("無七日鑑賞期");
+  expect(html).not.toContain("遊戲內紅點");
   const css = readFileSync("src/styles.css", "utf8");
   expect(css).toMatch(/\.sign em\s*\{[^}]*repeating-linear-gradient\(-45deg,\s*#0b0d10 0 6px,\s*#f0c400 6px 12px\)/s);
   expect(css).toMatch(/\.sign em span\s*\{[^}]*background:\s*#0b0d10/s);
@@ -458,12 +518,36 @@ it("keeps the locked motion and drops the removed effects", () => {
   expect(css).not.toContain("price-bounce");
 });
 
+it("header keeps only the English JH DESIGN wordmark and swaps it with the theme", () => {
+  const render = readFileSync("src/render.js", "utf8");
+  const theme = readFileSync("src/theme.js", "utf8");
+  const css = readFileSync("src/styles.css", "utf8");
+  expect(render).toContain('data-wordmark');
+  expect(render).toContain('alt="JH DESIGN"');
+  expect(render).toContain('./figure/logo/JH_design_wordmark.png');
+  expect(render).not.toContain("data-logo");
+  expect(render).not.toContain('<span class="latin">JH DESIGN</span>');
+  expect(theme).toContain("data-wordmark");
+  expect(theme).not.toContain("data-logo");
+  expect(theme).toContain("./figure/logo/JH_design_wordmark.png");
+  expect(theme).toContain("./figure/logo/JH_design_wordmark_dark.png");
+  expect(existsSync("figure/logo/JH_design_wordmark.png")).toBe(true);
+  expect(existsSync("figure/logo/JH_design_wordmark_dark.png")).toBe(true);
+  expect(css).toMatch(/\.brand img\[data-wordmark\]\s*\{[^}]*height:\s*22px/s);
+  expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.brand img\[data-wordmark\]\s*\{[^}]*max-width:/s);
+});
+
 it("production build keeps pages and trailer images", () => {
   expect(existsSync("dist/index.html")).toBe(true);
   expect(existsSync("dist/notes.html")).toBe(true);
   expect(existsSync("dist/figure/trailer/2_owing.png")).toBe(true);
+  expect(existsSync("dist/figure/cargo/總覽_01_超級砂石斗.png")).toBe(true);
+  expect(existsSync("dist/figure/cargo/總覽_05_平板拖車.png")).toBe(true);
+  expect(existsSync("dist/figure/cargo/01_super")).toBe(false);
   expect(existsSync("dist/figure/logo/JH_design.png")).toBe(true);
   expect(existsSync("dist/figure/logo/JH_design.jpg")).toBe(true);
+  expect(existsSync("dist/figure/logo/JH_design_wordmark.png")).toBe(true);
+  expect(existsSync("dist/figure/logo/JH_design_wordmark_dark.png")).toBe(true);
   expect(existsSync("figure/logo/JH_design_.png")).toBe(false);
   expect(existsSync("figure/logo/JH_design_.jpg")).toBe(false);
   expect(existsSync("public/figure")).toBe(false);

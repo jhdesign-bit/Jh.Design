@@ -80,7 +80,12 @@ button, .cta { min-height: 44px; }
   gap: 0.5rem;
   margin-right: auto;
 }
-.brand img { width: 28px; height: 28px; object-fit: contain; }
+.brand img[data-wordmark] {
+  width: auto;
+  height: 22px;
+  max-width: 220px;
+  object-fit: contain;
+}
 button {
   background: var(--panel);
   color: var(--ink);
@@ -532,6 +537,20 @@ html[data-theme="dark"] .row-fee { color: #ff5a5a; }
   object-fit: fill;
   object-position: center center;
 }
+.detail .shot .shot-mark,
+.hero-stage .shot-mark {
+  position: absolute;
+  inset: auto 0.5rem 0.4rem auto;
+  box-sizing: content-box;
+  width: auto;
+  height: 12px;
+  max-width: 34%;
+  padding: 0.22rem 0.34rem;
+  object-fit: contain;
+  background: rgba(11, 13, 16, 0.62);
+  z-index: 1;
+  pointer-events: none;
+}
 .spec { display: grid; gap: 0.4rem; justify-items: start; min-width: 0; }
 .spec h1 { margin: 0; }
 .spec-name {
@@ -661,6 +680,36 @@ html[data-theme="dark"] .spec-fee {
   background: rgba(255, 90, 90, 0.16);
   color: #ff5a5a;
 }
+.cargo {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+  min-width: 0;
+}
+.cargo h2 { margin: 0; }
+.cargo-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #12151a;
+}
+.cargo-sheet {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center center;
+}
+.cargo-watermark {
+  position: absolute;
+  inset: -45%;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: var(--cargo-mark);
+  background-repeat: repeat;
+  background-size: 440px 180px;
+  background-position: 0 0;
+  transform: rotate(-28deg);
+}
 .addons { display: grid; gap: 0.55rem; width: 100%; min-width: 0; }
 .addons h2, .addon p { margin: 0; }
 .addons h2 { font-size: 1rem; overflow-wrap: anywhere; color: var(--law); }
@@ -733,6 +782,7 @@ html[data-theme="dark"] .signboard { border-color: #f0c400; }
 .policy article header { display: flex; gap: 0.5rem; align-items: baseline; }
 .policy article header em { font-style: normal; font-weight: 800; }
 .policy article h2 { margin: 0; }
+.policy article p { overflow-wrap: anywhere; }
 .policy article ul {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -816,6 +866,7 @@ html[data-theme="dark"] .policy a.law { color: #b00018; text-decoration: underli
   .dock-actions [data-hero-review] { flex: 1 1 100%; }
   .hero-controls button { min-height: 44px; }
   .dock .price, .dock .cta { visibility: visible; }
+  .brand img[data-wordmark] { height: 16px; max-width: 42vw; }
   .store small, .sign small, .dock small, .spec small, .row small { font-size: 16px; }
   .dock-price { gap: 0.3rem 0.4rem; }
   .dock .dock-fee { font-size: 0.92rem; }
@@ -829,7 +880,7 @@ html[data-theme="dark"] .policy a.law { color: #b00018; text-decoration: underli
 }
 
 :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-move: cubic-bezier(0.77, 0, 0.175, 1); }
-.play .hero-wrap img, .play .detail .shot img { animation: hero-settle 520ms var(--ease-out) both; }
+.play .hero-wrap img:not(.shot-mark), .play .detail .shot img:not(.shot-mark) { animation: hero-settle 520ms var(--ease-out) both; }
 .play .hero-wrap::after, .play .detail .shot::after { content: ""; position: absolute; inset: 0 auto 0 -28%; width: 26%; background: linear-gradient(90deg, transparent, rgba(240,196,0,.32), transparent); animation: light-sweep 640ms var(--ease-move) both; }
 .play .dock { animation: dock-rise 260ms var(--ease-out) both; }
 .play .stripe { animation: stripe-nudge 320ms var(--ease-out) both; }
@@ -852,7 +903,7 @@ html[data-theme="dark"] .policy a.law { color: #b00018; text-decoration: underli
 @keyframes price-glow { from { filter: brightness(1.25); } to { filter: none; } }
 @media (prefers-reduced-motion: reduce) {
   .play .stripe,
-  .play .hero-wrap img, .play .detail .shot img, .play .dock, .play .row, .play .price, .play .hero-wrap::after, .play .detail .shot::after { animation: none !important; }
+  .play .hero-wrap img:not(.shot-mark), .play .detail .shot img:not(.shot-mark), .play .dock, .play .row, .play .price, .play .hero-wrap::after, .play .detail .shot::after { animation: none !important; }
   .play .hero-wrap::after, .play .detail .shot::after { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {

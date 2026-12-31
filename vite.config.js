@@ -14,7 +14,12 @@ function figureAssets() {
     name: "figure-assets",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const url = req.url?.split("?")[0] || "";
+        let url = req.url?.split("?")[0] || "";
+        try {
+          url = decodeURIComponent(url);
+        } catch {
+          return next();
+        }
         if (!url.startsWith("/figure/")) return next();
         const file = resolve(figureRoot, `.${url.slice("/figure".length)}`);
         if (file !== figureRoot && !file.startsWith(figureRoot + sep)) return next();

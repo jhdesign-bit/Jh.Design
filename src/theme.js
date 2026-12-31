@@ -28,8 +28,8 @@ export function applyTheme(theme) {
   const next = readStoredTheme(theme);
   document.documentElement.dataset.theme = next;
   writeThemeToStorage(next);
-  const logo = document.querySelector("[data-logo]");
-  if (logo) logo.src = next === "dark" ? "./figure/logo/JH_design.png" : "./figure/logo/JH_design.jpg";
+  const wordmark = document.querySelector("[data-wordmark]");
+  if (wordmark) wordmark.src = next === "dark" ? "./figure/logo/JH_design_wordmark.png" : "./figure/logo/JH_design_wordmark_dark.png";
 }
 
 export function initTheme() {

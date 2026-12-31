@@ -33,6 +33,9 @@ describe("products", () => {
     expect(getProduct("tank").details).toContain("動態腳架升降");
     expect(getProduct("heamc").paused).toBe(true);
     expect(getProduct("owing").image).toBe("./figure/trailer/2_owing.png");
+    expect(getProduct("flatbed").summary).toContain("獨立貨物(32種)");
+    expect(getProduct("flatbed").details).toContain("獨立貨物(32種)");
+    expect(getProduct("flatbed").cargoImage).toBe("./figure/cargo/總覽_05_平板拖車.png");
     expect(getProduct("super").details).toEqual([
       "Version 1.60",
       "拖車瀏覽器(可查看貨物及預先瀏覽改裝配件)",
