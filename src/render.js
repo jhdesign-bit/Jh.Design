@@ -58,7 +58,7 @@ function cargoSrc(path) {
 
 function cargoMarkup(item) {
   if (!item.cargoImage) return "";
-  return `<section class="cargo" data-cargo><h2>貨物</h2><div class="cargo-frame"><img class="cargo-sheet" src="${cargoSrc(item.cargoImage)}" alt="${escapeAttr(item.name)} 貨物"><span class="cargo-watermark" aria-hidden="true" style="--cargo-mark: url('./figure/logo/JH_design_watermark.png')"></span></div></section>`;
+  return `<section class="cargo" data-cargo><h2>貨物</h2><div class="cargo-frame"><img class="cargo-sheet" src="${cargoSrc(item.cargoImage)}" alt="${escapeAttr(item.name)} 貨物"><span class="cargo-watermark" aria-hidden="true" style="background-image: url('./figure/logo/JH_design_watermark.png')"></span></div></section>`;
 }
 
 export function buyMarkup() {

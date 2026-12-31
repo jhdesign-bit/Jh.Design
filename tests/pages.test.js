@@ -253,7 +253,8 @@ it("product pages show one cargo overview image per trailer", () => {
     expect(html).toContain(item.cargoImage.split("/").map(encodeURIComponent).join("/").replaceAll("%2E", "."));
     expect(existsSync(item.cargoImage.replace("./", ""))).toBe(true);
     expect(cargo).toContain("cargo-watermark");
-    expect(cargo).toContain("./figure/logo/JH_design_watermark.png");
+    expect(cargo).toContain("background-image: url('./figure/logo/JH_design_watermark.png')");
+    expect(cargo).not.toContain("--cargo-mark");
     expect(existsSync("figure/logo/JH_design_watermark.png")).toBe(true);
     expect(html).not.toContain("data-cargo-slot");
     expect(html).not.toContain("cargo-grid");
@@ -264,6 +265,7 @@ it("product pages show one cargo overview image per trailer", () => {
   expect(css).toMatch(/\.cargo-sheet\s*\{[^}]*object-fit:\s*contain/s);
   expect(css).toMatch(/\.cargo-watermark\s*\{[^}]*rotate\(-?\d+deg\)/s);
   expect(css).toMatch(/\.cargo-watermark\s*\{[^}]*background-size:\s*440px\s+180px/s);
+  expect(css).not.toMatch(/\.cargo-watermark\s*\{[^}]*background-image:\s*var\(--cargo-mark\)/s);
   expect(css).not.toMatch(/\.cargo-grid\s*\{/);
 });
 
@@ -548,6 +550,8 @@ it("production build keeps pages and trailer images", () => {
   expect(existsSync("dist/figure/logo/JH_design.jpg")).toBe(true);
   expect(existsSync("dist/figure/logo/JH_design_wordmark.png")).toBe(true);
   expect(existsSync("dist/figure/logo/JH_design_wordmark_dark.png")).toBe(true);
+  expect(existsSync("dist/figure/logo/JH_design_watermark.png")).toBe(true);
+  expect(readFileSync("dist/assets/" + readdirSync("dist/assets").find((name) => name.endsWith(".js")), "utf8")).toContain("background-image: url('./figure/logo/JH_design_watermark.png')");
   expect(existsSync("figure/logo/JH_design_.png")).toBe(false);
   expect(existsSync("figure/logo/JH_design_.jpg")).toBe(false);
   expect(existsSync("public/figure")).toBe(false);
